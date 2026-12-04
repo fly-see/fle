@@ -1,0 +1,14 @@
+# 忽略运行时生成 / 含敏感信息的内容
+__pycache__/
+*.pyc
+state/
+inbox/
+archive_local/
+tmp/
+
+# 忽略真实配置（含密钥），仅保留 config.yaml 模板
+config.ready.yaml
+*.local.yaml
+
+# 忽略测试夹具
+e2e-sandbox/

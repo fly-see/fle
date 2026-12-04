@@ -1,0 +1,81 @@
+# ============================================================
+# 多云端自动同步系统配置模板
+# 复制为 config.yaml 后填写真实密钥和路径
+# ============================================================
+
+# ---------- 通用 ----------
+general:
+  inbox_dir: "/opt/cloud-sync/inbox"
+  state_dir: "/opt/cloud-sync/state"
+  manifest_file: "/opt/cloud-sync/state/manifest.json"
+  tmp_dir: "/opt/cloud-sync/tmp"
+  # 每次运行随机抽查回读的文件数量（0 表示不抽查）
+  spot_check_count: 1
+  # 连续失败达到该次数后触发告警（每个目标独立计数）
+  failure_alert_threshold: 3
+
+# ---------- 百度网盘（通过 Alist + rclone WebDAV） ----------
+baidu:
+  enabled: true
+  # rclone remote 名称，需与 ~/.config/rclone/rclone.conf 中一致
+  remote_name: "baidu_alist"
+  # 远端根目录，空字符串表示 remote 根
+  remote_root: "cloud-sync"
+  # rclone 二进制路径
+  rclone_bin: "rclone"
+
+# ---------- Notion ----------
+notion:
+  enabled: true
+  # Notion Integration Token（新版 ntn_ 开头，旧版 secret_ 开头，均支持）
+  token: "ntn_xxxxxxxx 或 secret_xxxxxxxx"
+  # 父页面 ID（32 位十六进制，带不带连字符都可以）
+  parent_page_id: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  # 文本类扩展名：内容直接写入页面 body
+  text_extensions: [".txt", ".md", ".markdown", ".csv", ".json", ".yaml", ".yml", ".xml", ".html", ".htm", ".css", ".js", ".ts", ".py", ".log", ".ini", ".toml", ".sql"]
+  # 非文本但可上传为 Notion 文件的扩展名（≤20MB，走 Direct Upload）
+  # 若你希望严格按需求“非文本无公开 URL 则跳过”，可将此项置空
+  uploadable_extensions: [".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".docx", ".xlsx", ".pptx", ".zip", ".tar", ".gz"]
+  # 非文本且不在 uploadable_extensions 中、也没有公开 URL 时是否跳过（需求要求跳过）
+  skip_unsupported: true
+
+# ---------- Gitee ----------
+gitee:
+  enabled: true
+  repo_dir: "/opt/cloud-sync/state/gitee-repo"   # 本地 git 工作副本
+  remote_url: "https://gitee.com/yourname/cloud-sync.git"
+  branch: "main"
+  author_name: "cloud-sync-bot"
+  author_email: "cloud-sync-bot@example.com"
+  # 超过该大小（字节）的文件跳过 git 平台
+  max_file_size: 10485760   # 10MB
+  # HTTPS 推送所需的私人令牌；若使用 SSH 则留空并配置 SSH key
+  token: ""
+  # Gitee HTTPS 推送需要用户名（你的 Gitee 账号名）；GitHub 不需要此字段
+  git_user: ""
+
+# ---------- GitHub ----------
+github:
+  enabled: true
+  repo_dir: "/opt/cloud-sync/state/github-repo"
+  remote_url: "https://github.com/yourname/cloud-sync.git"
+  branch: "main"
+  author_name: "cloud-sync-bot"
+  author_email: "cloud-sync-bot@example.com"
+  max_file_size: 10485760   # 10MB
+  token: ""
+  # GitHub 用 x-access-token 作为用户名，通常无需填写；如需显式指定可设为 x-access-token
+  git_user: ""
+
+# ---------- 本地归档（用于 manifest 备份，可选） ----------
+local_archive:
+  enabled: true
+  archive_dir: "/opt/cloud-sync/archive_local"
+
+# ---------- 告警 ----------
+alert:
+  # Server酱 SendKey；留空则不启用
+  serverchan_sendkey: ""
+  # 通用 webhook（POST JSON {"title": "...", "text": "..."}）
+  webhook_url: ""
+  webhook_timeout: 10
